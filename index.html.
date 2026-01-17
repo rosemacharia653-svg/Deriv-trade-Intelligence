@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DTI – Deriv Trade Intelligence</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #e5e7eb;
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+    .widget {
+      background: #020617;
+      border-radius: 12px;
+      padding: 20px;
+      max-width: 380px;
+      width: 100%;
+      box-shadow: 0 0 20px rgba(0,0,0,.4);
+    }
+    h1 {
+      font-size: 18px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+    label {
+      font-size: 13px;
+      margin-top: 10px;
+      display: block;
+    }
+    select, button {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border-radius: 6px;
+      border: none;
+    }
+    button {
+      background: #22c55e;
+      color: #020617;
+      font-weight: bold;
+      margin-top: 15px;
+      cursor: pointer;
+    }
+    .result {
+      margin-top: 15px;
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 14px;
+    }
+    .confidence {
+      font-weight: bold;
+    }
+    .warn {
+      color: #f87171;
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="widget">
+  <h1>DTI – Deriv Trade Intelligence</h1>
+
+  <label>Market</label>
+  <select id="market">
+    <option>Synthetic Index</option>
+    <option>Digits</option>
+    <option>Forex</option>
+  </select>
+
+  <label>Speed</label>
+  <select id="speed">
+    <option>Slow</option>
+    <option selected>Medium</option>
+    <option>Fast</option>
+  </select>
+
+  <label>Direction</label>
+  <select id="direction">
+    <option>Up</option>
+    <option>Down</option>
+    <option selected>Mixed</option>
+  </select>
+
+  <label>Noise Level</label>
+  <select id="noise">
+    <option>Low</option>
+    <option selected>Medium</option>
+    <option>High</option>
+  </select>
+
+  <button onclick="analyze()">Analyze Market</button>
+
+  <div id="output" class="result" style="display:none;"></div>
+</div>
+
+<script>
+function analyze() {
+  const speed = document.getElementById("speed").value;
+  const direction = document.getElementById("direction").value;
+  const noise = document.getElementById("noise").value;
+
+  let best = "No Trade";
+  let avoid = "All";
+  let confidence = 50;
+  let warning = "";
+
+  if ((direction === "Up" || direction === "Down") && noise !== "High") {
+    best = "Rise / Fall";
+    avoid = "Even/Odd";
+    confidence = speed === "Fast" ? 72 : 65;
+  } 
+  else if (noise === "High" && direction === "Mixed") {
+    best = "Even / Odd";
+    avoid = "Rise/Fall, Over/Under";
+    confidence = 63;
+  } 
+  else if (noise === "Low" && speed === "Slow") {
+    best = "Over / Under";
+    avoid = "Rise/Fall";
+    confidence = 66;
+  } 
+  else {
+    warning = "Market conditions weak — no statistical edge detected.";
+  }
+
+  document.getElementById("output").style.display = "block";
+  document.getElementById("output").innerHTML = `
+    <div><strong>Recommended Trade Type:</strong> ${best}</div>
+    <div><strong>Avoid:</strong> ${avoid}</div>
+    <div class="confidence">Confidence: ${confidence}%</div>
+    ${warning ? `<div class="warn">${warning}</div>` : ""}
+  `;
+}
+</script>
+
+</body>
+</html>
